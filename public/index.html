@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>QA Test Runner — mPower CIS</title>
+<title>NexusQA</title>
 <style>
 :root {
   --bg:        #0f1117;
@@ -27,7 +27,6 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,monospace;font-size:14px;min-height:100vh}
 
-/* ── Scrollbar ── */
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:var(--surface)}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
@@ -55,6 +54,50 @@ header{
 #liveClock{font-size:12px;color:var(--subtext);font-family:monospace}
 .dot-live{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;display:inline-block;margin-right:6px}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.2)}}
+.admin-link{
+  font-size:11px;color:var(--subtext);text-decoration:none;
+  padding:4px 10px;border:1px solid var(--border);border-radius:6px;
+  transition:all .15s;
+}
+.admin-link:hover{color:var(--blue);border-color:var(--blue)}
+.user-chip{
+  display:flex;align-items:center;gap:8px;
+  padding:4px 12px;border-radius:99px;
+  background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);
+  font-size:12px;color:#60a5fa;
+}
+.btn-logout{
+  font-size:11px;color:var(--subtext);background:transparent;
+  border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;
+  transition:all .15s;
+}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+
+/* Login overlay */
+#loginOverlay{
+  position:fixed;inset:0;background:var(--bg);z-index:500;
+  display:flex;align-items:center;justify-content:center;
+}
+.login-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:40px;width:360px;text-align:center;
+}
+.login-icon{font-size:40px;margin-bottom:16px}
+.login-box h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.login-box p{font-size:13px;color:var(--subtext);margin-bottom:24px}
+.login-field{
+  width:100%;padding:11px 14px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;color:var(--text);
+  font-size:14px;outline:none;margin-bottom:12px;box-sizing:border-box;
+}
+.login-field:focus{border-color:var(--blue)}
+.btn-login{
+  width:100%;padding:12px;border-radius:10px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  color:white;font-size:14px;font-weight:700;transition:all .2s;
+}
+.btn-login:hover{background:linear-gradient(135deg,#1d4ed8,#6d28d9)}
+.login-err{color:var(--red);font-size:12px;margin-top:10px;min-height:18px}
 
 /* ── Layout ── */
 .container{max-width:1280px;margin:0 auto;padding:24px 28px}
@@ -65,9 +108,7 @@ header{
   background:var(--surface);border:1px solid var(--border);border-radius:12px;
   padding:20px;position:relative;overflow:hidden;
 }
-.stat-card::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:3px;
-}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
 .stat-card.green::before{background:linear-gradient(90deg,var(--green),#4ade80)}
 .stat-card.blue ::before{background:linear-gradient(90deg,var(--blue),#60a5fa)}
 .stat-card.orange::before{background:linear-gradient(90deg,var(--orange),#fbbf24)}
@@ -81,7 +122,7 @@ header{
 .stat-card .sub{font-size:11px;color:var(--subtext);margin-top:4px}
 
 /* ── Panels ── */
-.panels{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+.panels{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
 
 /* ── Config Panel ── */
 .config-panel{
@@ -89,16 +130,16 @@ header{
 }
 .panel-title{
   font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
-  color:var(--subtext);margin-bottom:20px;display:flex;align-items:center;gap-8px;
+  color:var(--subtext);margin-bottom:20px;display:flex;align-items:center;
 }
 .panel-title span{margin-right:8px}
 
-.form-group{margin-bottom:18px}
+.form-group{margin-bottom:16px}
 label.field-label{
   display:block;font-size:12px;font-weight:600;color:var(--subtext);
   text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;
 }
-select,input{
+select,input[type=text]{
   width:100%;padding:10px 14px;background:var(--surface2);
   border:1px solid var(--border);border-radius:8px;
   color:var(--text);font-size:13px;outline:none;
@@ -110,18 +151,34 @@ select,input{
 }
 select:focus,input:focus{border-color:var(--blue)}
 select:hover{border-color:#4e5675}
+select:disabled{opacity:.4;cursor:not-allowed}
 
-.module-info{
+.func-info{
   margin-top:8px;padding:10px 12px;background:var(--bg);
   border-radius:8px;border:1px solid var(--border);
   font-size:11px;color:var(--subtext);line-height:1.5;
   min-height:40px;transition:all .2s;
 }
-.module-info .tc-count{
+.func-info .tc-count{
   display:inline-block;margin-top:6px;padding:2px 8px;
   background:rgba(59,130,246,.15);color:#60a5fa;
   border-radius:99px;font-size:10px;font-weight:700;
 }
+.func-info .spec-badge{
+  display:inline-block;margin-top:4px;margin-left:6px;padding:2px 8px;
+  background:rgba(167,139,250,.15);color:#c4b5fd;
+  border-radius:99px;font-size:10px;font-weight:600;font-family:monospace;
+}
+
+/* BU pills */
+.bu-pills{display:flex;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.bu-pill{
+  padding:5px 14px;border-radius:99px;font-size:12px;font-weight:700;
+  border:2px solid var(--border);background:var(--surface2);color:var(--subtext);
+  cursor:pointer;transition:all .15s;user-select:none;
+}
+.bu-pill:hover{border-color:#4e5675;color:var(--text)}
+.bu-pill.active{border-color:var(--blue);background:rgba(59,130,246,.15);color:#60a5fa}
 
 /* ── Run Button ── */
 .btn-run{
@@ -208,14 +265,15 @@ td{padding:10px 14px;font-size:12px;vertical-align:middle}
 .badge-fail  {background:rgba(239,68,68,.15); color:#f87171}
 .badge-running{background:rgba(245,158,11,.15);color:#fbbf24;animation:flash 1s infinite}
 .badge-error {background:rgba(239,68,68,.2);  color:#fca5a5}
+.badge-ami   {background:rgba(34,211,238,.15);color:#22d3ee}
+.badge-cis   {background:rgba(167,139,250,.15);color:#c4b5fd}
+.badge-gim   {background:rgba(34,197,94,.15);color:#4ade80}
 @keyframes flash{0%,100%{opacity:1}50%{opacity:.5}}
 .badge-headed-yes{background:rgba(167,139,250,.15);color:#c4b5fd}
 .badge-headed-no {background:var(--surface2);color:var(--subtext)}
 
-.tc-counts{display:flex;gap:8px}
 .tc-pass{color:#4ade80;font-weight:700}
 .tc-fail{color:#f87171;font-weight:700}
-.tc-skip{color:var(--subtext)}
 
 .btn-log{
   background:transparent;border:1px solid var(--border);color:var(--subtext);
@@ -224,10 +282,7 @@ td{padding:10px 14px;font-size:12px;vertical-align:middle}
 }
 .btn-log:hover{border-color:var(--blue);color:var(--blue)}
 
-.empty-state{
-  text-align:center;padding:48px 20px;
-  color:var(--subtext);font-size:13px;
-}
+.empty-state{text-align:center;padding:48px 20px;color:var(--subtext);font-size:13px}
 .empty-state .icon{font-size:36px;margin-bottom:12px;opacity:.4}
 
 /* ── Log modal ── */
@@ -256,13 +311,11 @@ td{padding:10px 14px;font-size:12px;vertical-align:middle}
 .toast.error  {background:#7f1d1d;color:#f87171;border:1px solid #b91c1c}
 .toast.info   {background:#1e3a8a;color:#60a5fa;border:1px solid #1d4ed8}
 
-/* ── Footer ── */
 footer{
   text-align:center;padding:20px;font-size:11px;color:var(--subtext);
   border-top:1px solid var(--border);margin-top:32px;
 }
 
-/* ── Responsive ── */
 @media(max-width:900px){
   .panels{grid-template-columns:1fr}
   .stats-grid{grid-template-columns:repeat(2,1fr)}
@@ -271,23 +324,40 @@ footer{
 </head>
 <body>
 
-<!-- ── Header ─────────────────────────────────────────────────────────────── -->
+<!-- Login Overlay -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <div class="login-icon">🧪</div>
+    <h2>NexusQA</h2>
+    <p>Sign in to continue</p>
+    <input class="login-field" id="loginUser" placeholder="Username" onkeydown="if(event.key==='Enter')document.getElementById('loginPwd').focus()"/>
+    <input class="login-field" id="loginPwd"  type="password" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="btn-login" onclick="doLogin()">Sign In</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- Header -->
 <header>
   <div class="logo">
     <div class="logo-icon">🧪</div>
     <div class="logo-text">
-      <h1>QA Test Automation Runner</h1>
-      <p>mPower CIS — Playwright E2E Suite</p>
+      <h1>NexusQA</h1>
     </div>
   </div>
   <div class="header-right">
+    <div class="user-chip" id="userChip" style="display:none">
+      <span>👤</span><span id="userChipName">—</span>
+    </div>
+    <a href="/admin" class="admin-link" id="adminLink" style="display:none">⚙ Admin</a>
+    <button class="btn-logout" id="logoutBtn" style="display:none" onclick="doLogout()">Logout</button>
     <span class="env-badge env-stage" id="headerEnvBadge">STAGE</span>
     <span><span class="dot-live"></span></span>
     <span id="liveClock">--:--:--</span>
   </div>
 </header>
 
-<!-- ── Main ───────────────────────────────────────────────────────────────── -->
+<!-- Main -->
 <div class="container">
 
   <!-- Stats Row -->
@@ -321,6 +391,7 @@ footer{
     <div class="config-panel">
       <div class="panel-title"><span>⚙️</span> Configure Test Run</div>
 
+      <!-- Environment -->
       <div class="form-group">
         <label class="field-label">🌐 Environment</label>
         <select id="selEnv" onchange="onEnvChange()">
@@ -331,38 +402,47 @@ footer{
         </select>
       </div>
 
+      <!-- Business Unit -->
       <div class="form-group">
-        <label class="field-label">📦 Test Module</label>
-        <select id="selModule" onchange="onModuleChange()">
-          <option value="">— Select Module —</option>
-          <option value="Complaint Registration (V1)">Complaint Registration (V1)</option>
-          <option value="Without SC Registration (V2)">Without SC Registration (V2)</option>
-          <option value="Complaint Type Config">Complaint Type Config</option>
-          <option value="Status Workflow Config">Status Workflow Config</option>
-        </select>
-        <div class="module-info" id="moduleInfo">Select a module to see details.</div>
+        <label class="field-label">🏢 Business Unit</label>
+        <div class="bu-pills" id="buPills">
+          <span style="color:var(--subtext);font-size:12px;padding:5px 0">Loading…</span>
+        </div>
       </div>
 
-      <!-- SC Number — only shown for V1 Complaint Registration module -->
+      <!-- Module -->
+      <div class="form-group">
+        <label class="field-label">📦 Module</label>
+        <select id="selModule" onchange="onModuleChange()" disabled>
+          <option value="">— Select Business Unit first —</option>
+        </select>
+      </div>
+
+      <!-- Functionality -->
+      <div class="form-group">
+        <label class="field-label">🔧 Functionality / Spec</label>
+        <select id="selFunc" onchange="onFuncChange()" disabled>
+          <option value="">— Select Module first —</option>
+        </select>
+        <div class="func-info" id="funcInfo">Select a functionality to see details.</div>
+      </div>
+
+      <!-- SC Number — shown only when relevant -->
       <div class="form-group" id="scNumberGroup" style="display:none">
         <label class="field-label">🔢 SC Number</label>
         <input
           type="text"
           id="scNumber"
           placeholder="e.g. 183212P471000141  (leave blank for default)"
-          style="
-            width:100%;padding:10px 14px;border-radius:8px;
-            border:1px solid var(--border);background:var(--surface2);
-            color:var(--text);font-size:13px;outline:none;
-            font-family:monospace;letter-spacing:.04em;
-          "
+          style="background-image:none;padding-right:14px"
           oninput="checkCanRun()"
         />
         <div style="font-size:11px;color:var(--subtext);margin-top:5px">
-          Override the SC Number used in TC-002 to TC-025. Default: <code style="color:var(--cyan)">183212P471000141</code>
+          Override SC Number for TC-002 to TC-025. Default: <code style="color:var(--cyan)">183212P471000141</code>
         </div>
       </div>
 
+      <!-- Browser Mode -->
       <div class="form-group">
         <label class="field-label">🖥️ Browser Mode</label>
         <select id="selHeaded">
@@ -377,7 +457,6 @@ footer{
         <span id="btnLabel">Run Tests</span>
       </button>
 
-      <!-- Mini legend -->
       <div style="margin-top:16px;padding:12px;background:var(--bg);border-radius:8px;font-size:11px;color:var(--subtext);line-height:1.7">
         <div>🟢 <b style="color:#4ade80">Headless</b> — runs in background, fastest, used in CI/CD</div>
         <div>🟣 <b style="color:#c4b5fd">Headed</b> — opens browser window, use for debugging only</div>
@@ -421,8 +500,10 @@ footer{
               <tr>
                 <th>Run ID</th>
                 <th>Date &amp; Time</th>
-                <th>Environment</th>
+                <th>Env</th>
+                <th>BU</th>
                 <th>Module</th>
+                <th>Functionality</th>
                 <th>Mode</th>
                 <th>Status</th>
                 <th>Passed</th>
@@ -434,7 +515,7 @@ footer{
             </thead>
             <tbody id="runsBody">
               <tr>
-                <td colspan="11">
+                <td colspan="13">
                   <div class="empty-state">
                     <div class="icon">🧪</div>
                     No test runs yet. Configure and hit <b>Run Tests</b> to begin.
@@ -450,9 +531,8 @@ footer{
   </div>
 </div>
 
-<!-- Footer -->
 <footer>
-  QA Test Automation Runner &nbsp;·&nbsp; mPower CIS &nbsp;·&nbsp; Playwright + Node.js &nbsp;·&nbsp; v1.0
+  NexusQA &nbsp;·&nbsp; Playwright + Node.js &nbsp;·&nbsp; v2.0
 </footer>
 
 <!-- Log Modal -->
@@ -473,40 +553,189 @@ footer{
 // ─────────────────────────────────────────────────────────────────────────────
 // State
 // ─────────────────────────────────────────────────────────────────────────────
-const MODULE_META = {
-  'Complaint Registration (V1)': {
-    file:  'V1-complaint-registration.spec.ts',
-    desc:  'SC number search, Registration Form tabs, SLA display after Type+Nature, validation',
-    tests: 16
-  },
-  'Without SC Registration (V2)': {
-    file:  'V2-without-sc-registration.spec.ts',
-    desc:  'New complaint without SC — cascade dropdowns (District→Mandal→Village→Habitation), complaint number capture',
-    tests: 14
-  },
-  'Complaint Type Config': {
-    file:  'ComplaintTypConfig.spec.ts',
-    desc:  'CRUD operations — Create / Update / Delete / Search + full lifecycle (19 tests, 6 negative cases)',
-    tests: 19
-  },
-  'Status Workflow Config': {
-    file:  'StatusWorkflow.spec.ts',
-    desc:  'CRUD operations — Create / Update / Delete / Search + full lifecycle (15 tests, 4 negative cases)',
-    tests: 15
-  },
-};
+let configData   = { businessUnits: [] };
+let selectedBU   = null;
+let selectedMod  = null;
+let selectedFunc = null;
 
-let runs       = [];
-let currentRun = null;
+let runs         = [];
+let currentRun   = null;
 let elapsedTimer = null;
+
+let currentUser  = null;
+let userToken    = '';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Login / Logout
+// ─────────────────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPwd').value;
+  document.getElementById('loginErr').textContent = '';
+  if (!username || !password) { document.getElementById('loginErr').textContent = 'Enter username and password.'; return; }
+  try {
+    const res  = await fetch('/api/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) { document.getElementById('loginErr').textContent = data.error || 'Login failed'; return; }
+    userToken   = data.token;
+    currentUser = data.user;
+    document.getElementById('loginOverlay').style.display = 'none';
+    // Show header controls
+    document.getElementById('userChip').style.display  = 'flex';
+    document.getElementById('userChipName').textContent = currentUser.name || currentUser.username;
+    document.getElementById('logoutBtn').style.display  = 'inline-block';
+    if (currentUser.role === 'admin') document.getElementById('adminLink').style.display = 'inline-block';
+    // Load filtered config
+    await loadConfig();
+    await loadHistory();
+  } catch {
+    document.getElementById('loginErr').textContent = 'Cannot reach server.';
+  }
+}
+
+async function doLogout() {
+  await fetch('/api/logout', { method: 'POST', headers: { 'X-User-Token': userToken } }).catch(() => {});
+  userToken   = '';
+  currentUser = null;
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('loginPwd').value = '';
+  document.getElementById('userChip').style.display  = 'none';
+  document.getElementById('adminLink').style.display  = 'none';
+  document.getElementById('logoutBtn').style.display  = 'none';
+  // Reset selections
+  selectedBU = selectedMod = selectedFunc = null;
+  document.getElementById('buPills').innerHTML = '';
+  document.getElementById('selModule').innerHTML = '<option value="">— Select Business Unit first —</option>';
+  document.getElementById('selModule').disabled  = true;
+  document.getElementById('selFunc').innerHTML   = '<option value="">— Select Module first —</option>';
+  document.getElementById('selFunc').disabled    = true;
+  runs = []; renderTable(); updateStats();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Permission filter
+// ─────────────────────────────────────────────────────────────────────────────
+function filterConfigForUser(fullConfig) {
+  if (!currentUser) return { businessUnits: [] };
+  if (currentUser.role === 'admin' || currentUser.access === 'full' || !currentUser.allowedModules?.length) {
+    return fullConfig;  // see everything
+  }
+  const allowed = new Set(currentUser.allowedModules);
+  const filtered = fullConfig.businessUnits.map(bu => {
+    const mods = bu.modules.filter(m =>
+      allowed.has(`${bu.id}/${m.id}`) || allowed.has(`${bu.id}/*`)
+    );
+    return mods.length ? { ...bu, modules: mods } : null;
+  }).filter(Boolean);
+  return { businessUnits: filtered };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Load config from server
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadConfig() {
+  try {
+    const res  = await fetch('/api/config');
+    const full = await res.json();
+    configData = filterConfigForUser(full);
+    renderBUPills();
+  } catch {
+    document.getElementById('buPills').innerHTML =
+      '<span style="color:var(--red);font-size:12px">⚠ Could not load config — is server running?</span>';
+  }
+}
+
+function renderBUPills() {
+  const container = document.getElementById('buPills');
+  if (!configData.businessUnits.length) {
+    container.innerHTML = '<span style="color:var(--subtext);font-size:12px">No business units configured. <a href="/admin" style="color:var(--blue)">Add in Admin →</a></span>';
+    return;
+  }
+  container.innerHTML = configData.businessUnits.map(bu =>
+    `<div class="bu-pill${selectedBU?.id === bu.id ? ' active' : ''}" onclick="selectBU('${bu.id}')" title="${bu.description}">${bu.name}</div>`
+  ).join('');
+}
+
+function selectBU(buId) {
+  selectedBU   = configData.businessUnits.find(b => b.id === buId) || null;
+  selectedMod  = null;
+  selectedFunc = null;
+
+  renderBUPills();
+
+  // Populate Module dropdown
+  const selModule = document.getElementById('selModule');
+  selModule.disabled = false;
+  selModule.innerHTML = '<option value="">— Select Module —</option>' +
+    (selectedBU?.modules || []).map(m =>
+      `<option value="${m.id}">${m.name}${m.description ? ' — ' + m.description : ''}</option>`
+    ).join('');
+
+  // Reset Functionality
+  const selFunc = document.getElementById('selFunc');
+  selFunc.disabled = true;
+  selFunc.innerHTML = '<option value="">— Select Module first —</option>';
+  document.getElementById('funcInfo').textContent = 'Select a functionality to see details.';
+
+  checkCanRun();
+}
+
+function onModuleChange() {
+  const selModule = document.getElementById('selModule');
+  const modId     = selModule.value;
+  selectedMod  = selectedBU?.modules.find(m => m.id === modId) || null;
+  selectedFunc = null;
+
+  const selFunc = document.getElementById('selFunc');
+  if (selectedMod) {
+    selFunc.disabled = false;
+    selFunc.innerHTML = '<option value="">— Select Functionality —</option>' +
+      (selectedMod.functionalities || []).map(f =>
+        `<option value="${f.id}">${f.name}</option>`
+      ).join('');
+    if (!selectedMod.functionalities.length) {
+      selFunc.innerHTML = '<option value="">No functionalities configured yet</option>';
+      selFunc.disabled = true;
+    }
+  } else {
+    selFunc.disabled = true;
+    selFunc.innerHTML = '<option value="">— Select Module first —</option>';
+  }
+
+  document.getElementById('funcInfo').textContent = 'Select a functionality to see details.';
+  document.getElementById('scNumberGroup').style.display = 'none';
+  checkCanRun();
+}
+
+function onFuncChange() {
+  const funcId = document.getElementById('selFunc').value;
+  selectedFunc = selectedMod?.functionalities.find(f => f.id === funcId) || null;
+
+  const info = document.getElementById('funcInfo');
+  if (selectedFunc) {
+    info.innerHTML =
+      `${selectedFunc.description || 'No description'}` +
+      `<br><span class="tc-count">📋 ${selectedFunc.tests} Test Cases</span>` +
+      `<span class="spec-badge">${selectedFunc.specFile}</span>`;
+    // Show SC Number field for V1 complaint registration
+    const showSC = selectedFunc.specFile === 'V1-complaint-registration.spec.ts';
+    document.getElementById('scNumberGroup').style.display = showSC ? 'block' : 'none';
+  } else {
+    info.textContent = 'Select a functionality to see details.';
+    document.getElementById('scNumberGroup').style.display = 'none';
+  }
+  checkCanRun();
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Clock
 // ─────────────────────────────────────────────────────────────────────────────
 function tickClock() {
-  const now = new Date();
   document.getElementById('liveClock').textContent =
-    now.toLocaleTimeString('en-IN', { hour12: false });
+    new Date().toLocaleTimeString('en-IN', { hour12: false });
 }
 setInterval(tickClock, 1000);
 tickClock();
@@ -515,53 +744,43 @@ tickClock();
 // UI helpers
 // ─────────────────────────────────────────────────────────────────────────────
 function onEnvChange() {
-  const val = document.getElementById('selEnv').value;
+  const val   = document.getElementById('selEnv').value;
   const badge = document.getElementById('headerEnvBadge');
   badge.textContent = val || 'NONE';
-  badge.className = `env-badge env-${val.toLowerCase()}`;
-  checkCanRun();
-}
-
-function onModuleChange() {
-  const val  = document.getElementById('selModule').value;
-  const info = document.getElementById('moduleInfo');
-  if (val && MODULE_META[val]) {
-    const m = MODULE_META[val];
-    info.innerHTML = `${m.desc}<br><span class="tc-count">📋 ${m.tests} Test Cases</span>`;
-  } else {
-    info.textContent = 'Select a module to see details.';
-  }
-  // Show SC Number input only for V1 Complaint Registration module
-  const scGroup = document.getElementById('scNumberGroup');
-  scGroup.style.display = (val === 'Complaint Registration (V1)') ? 'block' : 'none';
+  badge.className   = `env-badge env-${(val || 'none').toLowerCase()}`;
   checkCanRun();
 }
 
 function checkCanRun() {
   const btn = document.getElementById('btnRun');
   const env = document.getElementById('selEnv').value;
-  const mod = document.getElementById('selModule').value;
-  btn.disabled = !(env && mod) || currentRun !== null;
+  btn.disabled = !(env && selectedBU && selectedMod && selectedFunc) || currentRun !== null;
 }
 
 function showToast(msg, type = 'info') {
   const t = document.getElementById('toast');
   t.textContent = msg;
-  t.className = `toast ${type} show`;
+  t.className   = `toast ${type} show`;
   setTimeout(() => t.className = 'toast', 3500);
 }
 
 function fmtDate(iso) {
   if (!iso) return '—';
-  const d = new Date(iso);
-  return d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12: false });
+  return new Date(iso).toLocaleString('en-IN', {
+    day:'2-digit', month:'short', year:'numeric',
+    hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false
+  });
 }
 
 function fmtDur(secs) {
   if (!secs && secs !== 0) return '—';
   if (secs < 60) return `${secs}s`;
-  const m = Math.floor(secs / 60), s = secs % 60;
-  return `${m}m ${s}s`;
+  return `${Math.floor(secs/60)}m ${secs%60}s`;
+}
+
+function buBadgeClass(bu) {
+  const map = { AMI: 'badge-ami', CIS: 'badge-cis', GIM: 'badge-gim' };
+  return 'badge ' + (map[bu] || 'badge-stage');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -569,13 +788,15 @@ function fmtDur(secs) {
 // ─────────────────────────────────────────────────────────────────────────────
 async function startRun() {
   const env      = document.getElementById('selEnv').value;
-  const module   = document.getElementById('selModule').value;
-  const headed   = document.getElementById('selHeaded').value;
   const scNumber = (document.getElementById('scNumber')?.value || '').trim();
 
-  if (!env || !module) { showToast('Please select Environment and Module', 'error'); return; }
+  if (!env || !selectedBU || !selectedMod || !selectedFunc) {
+    showToast('Please complete all selections', 'error');
+    return;
+  }
 
-  const runId = Date.now().toString(36).toUpperCase();
+  const headed = document.getElementById('selHeaded').value;
+  const runId  = Date.now().toString(36).toUpperCase();
 
   // Update UI
   const btn = document.getElementById('btnRun');
@@ -588,38 +809,46 @@ async function startRun() {
   terminal.classList.add('visible');
   const body = document.getElementById('terminalBody');
   body.innerHTML = '';
-  document.getElementById('termTitle').textContent = `${env} / ${module} [${runId}]`;
-  document.getElementById('termStatus').className = 'term-status running';
+  document.getElementById('termTitle').textContent =
+    `${env} / ${selectedBU.name} > ${selectedMod.name} > ${selectedFunc.name} [${runId}]`;
+  document.getElementById('termStatus').className   = 'term-status running';
   document.getElementById('termStatus').textContent = 'RUNNING';
   document.getElementById('progressFill').style.width = '5%';
   document.getElementById('progressLabel').textContent = 'Starting…';
 
-  appendTermLine(`$ npx playwright test ${MODULE_META[module]?.file || module}${headed === 'Yes' ? ' --headed' : ''}`, 'cmd');
+  appendTermLine(`$ npx playwright test ${selectedFunc.specFile}${headed === 'Yes' ? ' --headed' : ''}`, 'cmd');
+  appendTermLine(`BU: ${selectedBU.name}  |  Module: ${selectedMod.name}  |  Func: ${selectedFunc.name}`, 'info');
   appendTermLine(`Environment: ${env}  |  Mode: ${headed === 'Yes' ? 'Headed' : 'Headless'}`, 'info');
   appendTermLine('─'.repeat(60), 'info');
 
-  // Elapsed timer
   let elapsed = 0;
   elapsedTimer = setInterval(() => {
     elapsed++;
     document.getElementById('elapsedLabel').textContent = `${elapsed}s`;
-    // Fake progress until complete
-    const fill = Math.min(5 + elapsed * 1.5, 85);
-    document.getElementById('progressFill').style.width = `${fill}%`;
+    document.getElementById('progressFill').style.width = `${Math.min(5 + elapsed * 1.5, 85)}%`;
   }, 1000);
 
-  // Add optimistic row to table
-  currentRun = { runId, environment: env, module, headed: headed === 'Yes', startTime: new Date().toISOString(), status: 'running', passed: 0, failed: 0, total: 0, duration: 0 };
+  currentRun = {
+    runId, environment: env,
+    businessUnit: selectedBU.name, module: selectedMod.name, functionality: selectedFunc.name,
+    headed: headed === 'Yes', startTime: new Date().toISOString(),
+    status: 'running', passed: 0, failed: 0, total: 0, duration: 0
+  };
   runs.unshift(currentRun);
   renderTable();
 
-  // POST to server
   let res;
   try {
     res = await fetch('/api/run', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ environment: env, module, headed, runId, scNumber }),
+      body: JSON.stringify({
+        environment: env,
+        businessUnit: selectedBU.id,
+        module:       selectedMod.id,
+        functionality: selectedFunc.id,
+        headed, runId, scNumber
+      }),
     });
   } catch (err) {
     finishRun('error', 0, 0, 0, 0, 0);
@@ -636,18 +865,10 @@ async function startRun() {
     return;
   }
 
-  // Read server response — use the SERVER's runId (not the client-generated one)
-  const serverData = await res.json().catch(() => ({}));
+  const serverData  = await res.json().catch(() => ({}));
   const serverRunId = serverData.runId || runId;
+  if (currentRun) { currentRun.runId = serverRunId; runs[0].runId = serverRunId; renderTable(); }
 
-  // Sync currentRun and table row to the server's runId
-  if (currentRun) {
-    currentRun.runId = serverRunId;
-    runs[0].runId    = serverRunId;
-    renderTable();
-  }
-
-  // Open SSE stream using the server's runId
   const es = new EventSource(`/api/stream/${serverRunId}`);
 
   es.addEventListener('output', e => {
@@ -663,9 +884,7 @@ async function startRun() {
 
   es.onerror = () => {
     es.close();
-    if (currentRun && currentRun.status === 'running') {
-      finishRun('error', 0, 0, 0, 0, 0);
-    }
+    if (currentRun && currentRun.status === 'running') finishRun('error', 0, 0, 0, 0, 0);
   };
 }
 
@@ -676,12 +895,11 @@ function detectLineType(text) {
 }
 
 function appendTermLine(text, type = 'stdout') {
-  const body = document.getElementById('terminalBody');
-  const lines = text.split('\n');
-  lines.forEach(line => {
-    if (!line && lines.length > 1) return;
+  const body  = document.getElementById('terminalBody');
+  text.split('\n').forEach(line => {
+    if (!line) return;
     const el = document.createElement('div');
-    el.className = `t-line ${type}`;
+    el.className   = `t-line ${type}`;
     el.textContent = line;
     body.appendChild(el);
   });
@@ -690,47 +908,34 @@ function appendTermLine(text, type = 'stdout') {
 
 function finishRun(status, passed, failed, skipped, total, duration) {
   clearInterval(elapsedTimer);
-
-  // Terminal status
-  document.getElementById('progressFill').style.width = '100%';
-  document.getElementById('termStatus').className = `term-status ${status}`;
-  document.getElementById('termStatus').textContent = status.toUpperCase();
+  document.getElementById('progressFill').style.width  = '100%';
+  document.getElementById('termStatus').className      = `term-status ${status}`;
+  document.getElementById('termStatus').textContent    = status.toUpperCase();
   document.getElementById('progressLabel').textContent =
-    status === 'passed' ? `✅ All tests passed` : status === 'failed' ? `❌ Some tests failed` : `⚠ Error`;
+    status === 'passed' ? '✅ All tests passed' : status === 'failed' ? '❌ Some tests failed' : '⚠ Error';
 
   appendTermLine('─'.repeat(60), 'info');
   if (total > 0) {
-    appendTermLine(`\n  Results: ${passed} passed / ${failed} failed / ${skipped} skipped / ${total} total`, status === 'passed' ? 'pass' : 'fail');
+    appendTermLine(`\n  Results: ${passed} passed / ${failed} failed / ${skipped} skipped / ${total} total`,
+      status === 'passed' ? 'pass' : 'fail');
     appendTermLine(`  Duration: ${fmtDur(duration)}\n`, 'info');
   }
 
-  // Update run record
   if (currentRun) {
-    currentRun.status   = status;
-    currentRun.passed   = passed;
-    currentRun.failed   = failed;
-    currentRun.skipped  = skipped;
-    currentRun.total    = total;
-    currentRun.duration = duration;
-    currentRun.endTime  = new Date().toISOString();
+    Object.assign(currentRun, { status, passed, failed, skipped, total, duration, endTime: new Date().toISOString() });
   }
-
   currentRun = null;
 
-  // Reset button
   const btn = document.getElementById('btnRun');
   btn.classList.remove('running');
   document.getElementById('btnLabel').textContent = 'Run Tests';
   checkCanRun();
-
   renderTable();
   updateStats();
 
-  const msg = status === 'passed'
-    ? `✅ Tests passed — ${passed}/${total}`
-    : status === 'failed'
-    ? `❌ ${failed} test(s) failed — ${passed}/${total} passed`
-    : '⚠ Run completed with errors';
+  const msg = status === 'passed' ? `✅ Tests passed — ${passed}/${total}`
+            : status === 'failed' ? `❌ ${failed} test(s) failed — ${passed}/${total} passed`
+            : '⚠ Run completed with errors';
   showToast(msg, status === 'passed' ? 'success' : 'error');
 }
 
@@ -741,13 +946,13 @@ function renderTable() {
   const tbody = document.getElementById('runsBody');
   document.getElementById('resultsCount').textContent = `${runs.length} run${runs.length !== 1 ? 's' : ''}`;
 
-  if (runs.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="11"><div class="empty-state"><div class="icon">🧪</div>No test runs yet. Configure and hit <b>Run Tests</b> to begin.</div></td></tr>`;
+  if (!runs.length) {
+    tbody.innerHTML = `<tr><td colspan="13"><div class="empty-state"><div class="icon">🧪</div>No test runs yet. Configure and hit <b>Run Tests</b> to begin.</div></td></tr>`;
     return;
   }
 
   tbody.innerHTML = runs.map(r => {
-    const envCls  = `badge badge-${r.environment.toLowerCase()}`;
+    const envCls  = `badge badge-${(r.environment || '').toLowerCase()}`;
     const stCls   = r.status === 'running' ? 'badge badge-running' : r.status === 'passed' ? 'badge badge-pass' : r.status === 'failed' ? 'badge badge-fail' : 'badge badge-error';
     const headCls = r.headed ? 'badge badge-headed-yes' : 'badge badge-headed-no';
     const stIcon  = r.status === 'running' ? '⏳' : r.status === 'passed' ? '✅' : r.status === 'failed' ? '❌' : '⚠️';
@@ -756,13 +961,15 @@ function renderTable() {
       <td style="font-family:monospace;font-size:11px;color:var(--subtext)">${r.runId}</td>
       <td style="white-space:nowrap;font-size:11px">${fmtDate(r.startTime)}</td>
       <td><span class="${envCls}">${r.environment}</span></td>
-      <td style="font-size:12px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.module}</td>
+      <td><span class="${buBadgeClass(r.businessUnit)}">${r.businessUnit || '—'}</span></td>
+      <td style="font-size:12px">${r.module || '—'}</td>
+      <td style="font-size:12px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.functionality || r.module || '—'}</td>
       <td><span class="${headCls}">${r.headed ? 'Headed' : 'Headless'}</span></td>
       <td><span class="${stCls}">${stIcon} ${r.status}</span></td>
       <td class="tc-pass">${r.passed || (r.status === 'running' ? '—' : 0)}</td>
       <td class="tc-fail">${r.failed || (r.status === 'running' ? '—' : 0)}</td>
       <td style="color:var(--subtext)">${r.total || (r.status === 'running' ? '—' : 0)}</td>
-      <td style="color:var(--subtext)">${r.status === 'running' ? '<span id="liveElapsed" style="color:#fbbf24">…</span>' : fmtDur(r.duration)}</td>
+      <td style="color:var(--subtext)">${r.status === 'running' ? '<span style="color:#fbbf24">…</span>' : fmtDur(r.duration)}</td>
       <td><button class="btn-log" onclick="viewLog('${r.runId}')">View</button></td>
     </tr>`;
   }).join('');
@@ -770,18 +977,18 @@ function renderTable() {
 
 function updateStats() {
   const completed = runs.filter(r => r.status !== 'running');
-  document.getElementById('statTotal').textContent = runs.length;
-  document.getElementById('statLastRun').textContent = runs.length > 0 ? `Last: ${fmtDate(runs[0].startTime).split(',')[0]}` : 'No runs yet';
+  document.getElementById('statTotal').textContent    = runs.length;
+  document.getElementById('statLastRun').textContent  = runs.length > 0 ? `Last: ${fmtDate(runs[0].startTime).split(',')[0]}` : 'No runs yet';
 
   if (completed.length > 0) {
     const passed = completed.filter(r => r.status === 'passed').length;
     const rate   = Math.round((passed / completed.length) * 100);
-    document.getElementById('statPassRate').textContent = `${rate}%`;
+    document.getElementById('statPassRate').textContent    = `${rate}%`;
     document.getElementById('statPassRateSub').textContent = `${passed}/${completed.length} runs passed`;
 
     const last = runs[0];
     document.getElementById('statLastStatus').textContent = last.status === 'passed' ? '✅' : last.status === 'failed' ? '❌' : last.status;
-    document.getElementById('statLastModule').textContent = last.module.split(' ').slice(0, 2).join(' ');
+    document.getElementById('statLastModule').textContent  = `${last.businessUnit || ''} > ${last.module || ''}`;
 
     const avgDur = Math.round(completed.reduce((s, r) => s + (r.duration || 0), 0) / completed.length);
     document.getElementById('statAvgDur').textContent = fmtDur(avgDur);
@@ -795,19 +1002,17 @@ async function viewLog(runId) {
   const run = runs.find(r => r.runId === runId);
   if (!run) return;
 
-  document.getElementById('modalTitle').textContent = `Log — ${run.module} | ${run.environment} | ${fmtDate(run.startTime)}`;
+  document.getElementById('modalTitle').textContent =
+    `Log — ${run.functionality || run.module} | ${run.environment} | ${fmtDate(run.startTime)}`;
 
-  let body = `Run ID   : ${run.runId}\nModule   : ${run.module}\nEnv      : ${run.environment}\nStatus   : ${run.status}\nPassed   : ${run.passed}  Failed : ${run.failed}  Total : ${run.total}\nDuration : ${fmtDur(run.duration)}\n${'─'.repeat(60)}\n`;
+  let body = `Run ID       : ${run.runId}\nBusiness Unit: ${run.businessUnit || '—'}\nModule       : ${run.module}\nFunctionality: ${run.functionality || '—'}\nEnvironment  : ${run.environment}\nStatus       : ${run.status}\nPassed       : ${run.passed}  Failed: ${run.failed}  Total: ${run.total}\nDuration     : ${fmtDur(run.duration)}\n${'─'.repeat(60)}\n`;
 
-  // Fetch full output from server
   try {
     const res  = await fetch(`/api/runs/${runId}`);
     const data = await res.json();
-    if (data.outputLines) {
-      body += data.outputLines.map(l => l.text).join('');
-    }
+    if (data.outputLines) body += data.outputLines.map(l => l.text).join('');
   } catch {
-    body += '(Could not fetch log from server — server may not be running)';
+    body += '(Could not fetch log from server)';
   }
 
   document.getElementById('modalBody').textContent = body;
@@ -825,21 +1030,15 @@ async function loadHistory() {
   try {
     const res  = await fetch('/api/runs');
     const data = await res.json();
-    if (data.length > 0) {
-      runs = data;
-      renderTable();
-      updateStats();
-    }
-  } catch { /* server not running — that's fine, show empty state */ }
+    if (data.length > 0) { runs = data; renderTable(); updateStats(); }
+  } catch { /* server not running */ }
 }
 
-// Poll every 5s to catch runs started from elsewhere
+// ── Init — history poll runs only when logged in ──────────────────────────────
 setInterval(async () => {
-  if (currentRun) return; // don't interfere during active run
+  if (!userToken || currentRun) return;
   await loadHistory();
 }, 5000);
-
-loadHistory();
 </script>
 </body>
 </html>

@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.60.0",
+    "allure-playwright": "^3.10.0",
     "nodemon": "^3.1.0"
   }
 }

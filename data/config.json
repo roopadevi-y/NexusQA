@@ -1,0 +1,137 @@
+{
+  "businessUnits": [
+    {
+      "id": "AMI",
+      "name": "AMI",
+      "description": "Advanced Metering Infrastructure",
+      "modules": [
+        {
+          "id": "UHES",
+          "name": "UHES",
+          "description": "Universal Head End System",
+          "functionalities": []
+        },
+        {
+          "id": "MDMS",
+          "name": "MDMS",
+          "description": "Meter Data Management System",
+          "functionalities": []
+        },
+        {
+          "id": "SPM",
+          "name": "SPM",
+          "description": "Service Provider Management",
+          "functionalities": []
+        },
+        {
+          "id": "WFMS",
+          "name": "WFMS",
+          "description": "Workflow Management System",
+          "functionalities": []
+        }
+      ]
+    },
+    {
+      "id": "CIS",
+      "name": "CIS",
+      "description": "Customer Information System",
+      "modules": [
+        {
+          "id": "CSC",
+          "name": "CSC",
+          "description": "Customer Service Center",
+          "functionalities": [
+            {
+              "id": "func-v1",
+              "name": "Complaint Registration (V1)",
+              "description": "SC number search, Registration Form, all tabs, SLA display, negative validation",
+              "specFile": "V1-complaint-registration.spec.ts",
+              "tests": 16
+            },
+            {
+              "id": "func-v2",
+              "name": "Without SC Registration (V2)",
+              "description": "New complaint without SC — cascade dropdowns, complaint number capture",
+              "specFile": "V2-without-sc-registration.spec.ts",
+              "tests": 14
+            },
+            {
+              "id": "func-ctc",
+              "name": "Complaint Type Config",
+              "description": "CRUD operations — Create / Update / Delete / Search + full lifecycle (19 tests, 6 negative cases)",
+              "specFile": "ComplaintTypConfig.spec.ts",
+              "tests": 19
+            },
+            {
+              "id": "func-swc",
+              "name": "Status Workflow Config",
+              "description": "CRUD operations — Create / Update / Delete / Search + full lifecycle (15 tests, 4 negative cases)",
+              "specFile": "StatusWorkflow.spec.ts",
+              "tests": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GIM",
+      "name": "GIM",
+      "description": "Geographic Information Management",
+      "modules": [
+        {
+          "id": "CCC",
+          "name": "ICCC",
+          "description": "Integrated Command Control Center",
+          "functionalities": [
+            {
+              "id": "func-f8708ca7",
+              "name": "Event End To End",
+              "description": "Event",
+              "specFile": "V1.0EventE2E.spec.ts",
+              "tests": 1
+            }
+          ]
+        },
+        {
+          "id": "RBAC",
+          "name": "RBAC",
+          "description": "RBAC",
+          "functionalities": []
+        },
+        {
+          "id": "MOBILE",
+          "name": "Field Team App",
+          "description": "Field Team App",
+          "functionalities": []
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "u001",
+      "username": "admin",
+      "password": "Admin@123",
+      "role": "admin",
+      "name": "Administrator",
+      "email": "",
+      "createdAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "ud547042a",
+      "username": "gim-user",
+      "password": "gim@123",
+      "name": "GIM User",
+      "email": "",
+      "role": "user",
+      "access": "restricted",
+      "allowedModules": [
+        "GIM/CCC",
+        "GIM/RBAC",
+        "GIM/MOBILE"
+      ],
+      "createdAt": "2026-06-15T11:49:41.023Z"
+    }
+  ],
+  "adminPassword": "Admin@123"
+}

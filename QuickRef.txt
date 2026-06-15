@@ -1,0 +1,12 @@
+Start the application:
+ 
+npm start
+or: node server.js
+Start in dev mode with auto-restart:
+ 
+npm run dev
+Stop the application:
+ 
+In the running terminal, press Ctrl+C
+If needed, force stop all Node processes:
+taskkill /F /IM node.exe

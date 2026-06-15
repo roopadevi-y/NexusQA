@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Panel — NexusQA</title>
+<style>
+:root {
+  --bg:       #0f1117;
+  --surface:  #1a1d27;
+  --surface2: #222636;
+  --border:   #2e3248;
+  --text:     #e2e8f0;
+  --subtext:  #8892a4;
+  --blue:     #3b82f6;
+  --green:    #22c55e;
+  --red:      #ef4444;
+  --orange:   #f59e0b;
+  --purple:   #a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;min-height:100vh}
+
+::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:var(--surface)} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* Header */
+header{
+  background:linear-gradient(135deg,#0f1117,#1a1d27);
+  border-bottom:1px solid var(--border);
+  padding:14px 28px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo h1{font-size:17px;font-weight:700}
+.logo p{font-size:11px;color:var(--subtext);margin-top:2px}
+.header-right{display:flex;align-items:center;gap:12px}
+.badge-admin{padding:3px 10px;border-radius:99px;font-size:10px;font-weight:700;text-transform:uppercase;background:rgba(167,139,250,.15);color:#c4b5fd;border:1px solid rgba(167,139,250,.3)}
+.btn-sm{
+  padding:6px 14px;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--subtext);font-size:12px;cursor:pointer;
+  transition:all .15s;text-decoration:none;display:inline-block;
+}
+.btn-sm:hover{border-color:var(--blue);color:var(--blue)}
+.btn-sm.danger:hover{border-color:var(--red);color:var(--red)}
+
+/* ── Login Screen ── */
+#loginScreen{
+  display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 60px);
+}
+.login-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:40px;width:360px;text-align:center;
+}
+.login-icon{font-size:40px;margin-bottom:16px}
+.login-box h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.login-box p{font-size:13px;color:var(--subtext);margin-bottom:28px}
+.login-box input{
+  width:100%;padding:11px 14px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;color:var(--text);
+  font-size:14px;outline:none;margin-bottom:14px;
+}
+.login-box input:focus{border-color:var(--blue)}
+.btn-primary{
+  width:100%;padding:12px;border-radius:10px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  color:white;font-size:14px;font-weight:700;transition:all .2s;
+}
+.btn-primary:hover{background:linear-gradient(135deg,#1d4ed8,#6d28d9)}
+.login-err{color:var(--red);font-size:12px;margin-top:10px;min-height:18px}
+
+/* ── Main App ── */
+#adminApp{display:none}
+.container{max-width:1200px;margin:0 auto;padding:28px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:28px}
+.tab-btn{
+  padding:10px 20px;background:transparent;border:none;border-bottom:2px solid transparent;
+  color:var(--subtext);font-size:13px;font-weight:600;cursor:pointer;
+  transition:all .2s;margin-bottom:-1px;
+}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* Panels */
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* Two-col layout */
+.two-col{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+
+/* Cards */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;
+}
+.card-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--subtext);margin-bottom:16px}
+
+/* List items */
+.list-item{
+  padding:10px 12px;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .15s;margin-bottom:4px;
+  border:1px solid transparent;
+}
+.list-item:hover{background:var(--surface2)}
+.list-item.selected{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.3)}
+.list-item .item-name{font-size:13px;font-weight:600}
+.list-item .item-sub{font-size:11px;color:var(--subtext);margin-top:2px}
+.list-item .item-actions{display:flex;gap:6px;opacity:0;transition:opacity .15s}
+.list-item:hover .item-actions{opacity:1}
+
+/* Buttons */
+.btn-icon{
+  width:26px;height:26px;border-radius:6px;border:1px solid var(--border);
+  background:transparent;color:var(--subtext);cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.btn-icon:hover.edit{border-color:var(--blue);color:var(--blue)}
+.btn-icon:hover.del {border-color:var(--red); color:var(--red)}
+.btn-add{
+  width:100%;padding:9px;border-radius:8px;border:1px dashed var(--border);
+  background:transparent;color:var(--subtext);font-size:12px;cursor:pointer;
+  transition:all .15s;margin-top:8px;text-align:center;
+}
+.btn-add:hover{border-color:var(--blue);color:var(--blue);background:rgba(59,130,246,.05)}
+
+/* Form */
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:12px;font-weight:600;color:var(--subtext);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.form-row input,.form-row select,.form-row textarea{
+  width:100%;padding:9px 12px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;color:var(--text);
+  font-size:13px;outline:none;transition:border-color .2s;resize:vertical;
+}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--blue)}
+.form-actions{display:flex;gap:10px;margin-top:4px}
+.btn-save{
+  padding:9px 20px;border-radius:8px;border:none;cursor:pointer;
+  background:var(--blue);color:white;font-size:13px;font-weight:700;transition:all .15s;
+}
+.btn-save:hover{background:#2563eb}
+.btn-cancel{
+  padding:9px 16px;border-radius:8px;border:1px solid var(--border);
+  background:transparent;color:var(--subtext);font-size:13px;cursor:pointer;
+  transition:all .15s;
+}
+.btn-cancel:hover{border-color:var(--red);color:var(--red)}
+
+/* Breadcrumb */
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--subtext);margin-bottom:16px;flex-wrap:wrap}
+.breadcrumb .crumb{cursor:pointer;color:var(--blue)}
+.breadcrumb .crumb:hover{text-decoration:underline}
+.breadcrumb .sep{color:var(--border)}
+
+/* Tags */
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700}
+.tag-admin{background:rgba(239,68,68,.15);color:#f87171}
+.tag-user {background:rgba(34,197,94,.15);color:#4ade80}
+
+/* Empty state */
+.empty{text-align:center;padding:32px;color:var(--subtext);font-size:13px}
+.empty .icon{font-size:28px;opacity:.4;margin-bottom:8px}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;padding:10px 18px;
+  border-radius:10px;font-size:13px;font-weight:600;z-index:500;
+  transition:all .3s;transform:translateY(20px);opacity:0;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok  {background:#166534;color:#4ade80;border:1px solid #15803d}
+.toast.err {background:#7f1d1d;color:#f87171;border:1px solid #b91c1c}
+
+/* Confirm modal */
+.confirm-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;
+  display:none;align-items:center;justify-content:center;
+}
+.confirm-overlay.open{display:flex}
+.confirm-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:28px;width:340px;text-align:center;
+}
+.confirm-box h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.confirm-box p{font-size:13px;color:var(--subtext);margin-bottom:22px}
+.confirm-btns{display:flex;gap:10px;justify-content:center}
+.btn-confirm-del{
+  padding:9px 22px;border-radius:8px;border:none;cursor:pointer;
+  background:var(--red);color:white;font-size:13px;font-weight:700;
+}
+.btn-confirm-cancel{
+  padding:9px 22px;border-radius:8px;border:1px solid var(--border);
+  background:transparent;color:var(--subtext);font-size:13px;cursor:pointer;
+}
+
+/* Permission tree */
+.perm-tree{
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:12px;max-height:280px;overflow-y:auto;margin-top:4px;
+}
+.perm-bu{margin-bottom:10px}
+.perm-bu-header{
+  display:flex;align-items:center;gap:8px;padding:6px 8px;
+  border-radius:6px;background:var(--surface2);cursor:pointer;
+  font-size:13px;font-weight:700;user-select:none;
+}
+.perm-bu-header:hover{background:rgba(59,130,246,.1)}
+.perm-modules{margin-left:24px;margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.perm-mod{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 8px;border-radius:6px;font-size:12px;color:var(--subtext);
+  cursor:pointer;
+}
+.perm-mod:hover{background:var(--surface2);color:var(--text)}
+.perm-mod input[type=checkbox],.perm-bu-header input[type=checkbox]{
+  width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0;
+}
+.access-radio-row{display:flex;gap:20px;margin-bottom:10px}
+.access-radio-row label{
+  display:flex;align-items:center;gap:7px;cursor:pointer;
+  font-size:13px;color:var(--text);font-weight:500;text-transform:none;letter-spacing:0;
+}
+.access-radio-row input[type=radio]{width:15px;height:15px;accent-color:var(--blue);cursor:pointer}
+.perm-summary{
+  display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;
+}
+.perm-pill{
+  padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;
+  background:rgba(59,130,246,.15);color:#60a5fa;
+}
+
+@media(max-width:700px){.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div>
+      <h1>⚙️ Admin Panel</h1>
+      <p>NexusQA — Configuration Management</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge-admin">ADMIN</span>
+    <a href="/" class="btn-sm">← Runner</a>
+    <button class="btn-sm danger" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-icon">🔐</div>
+    <h2>Admin Login</h2>
+    <p>Enter the admin password to manage configuration</p>
+    <input type="password" id="loginPwd" placeholder="Admin password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="btn-primary" onclick="doLogin()">Login</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- Admin App -->
+<div id="adminApp">
+<div class="container">
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('bu')">🏢 Business Units</button>
+    <button class="tab-btn" onclick="switchTab('modules')">📦 Modules</button>
+    <button class="tab-btn" onclick="switchTab('funcs')">🔧 Functionalities</button>
+    <button class="tab-btn" onclick="switchTab('users')">👤 Users</button>
+    <button class="tab-btn" onclick="switchTab('settings')">🔑 Settings</button>
+  </div>
+
+  <!-- ── Business Units ── -->
+  <div class="tab-panel active" id="tab-bu">
+    <div class="two-col">
+      <!-- List -->
+      <div class="card">
+        <div class="card-title">Business Units</div>
+        <div id="buList"><div class="empty"><div class="icon">🏢</div>No business units yet</div></div>
+        <button class="btn-add" onclick="showBUForm()">+ Add Business Unit</button>
+      </div>
+      <!-- Form -->
+      <div class="card" id="buFormCard" style="display:none">
+        <div class="card-title" id="buFormTitle">Add Business Unit</div>
+        <div class="form-row"><label>Name (e.g. AMI)</label><input id="buName" placeholder="AMI"/></div>
+        <div class="form-row"><label>Description</label><input id="buDesc" placeholder="Advanced Metering Infrastructure"/></div>
+        <div class="form-actions">
+          <button class="btn-save" onclick="saveBU()">Save</button>
+          <button class="btn-cancel" onclick="closeBUForm()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modules ── -->
+  <div class="tab-panel" id="tab-modules">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Select Business Unit</div>
+        <div id="buPickerList"><div class="empty"><div class="icon">🏢</div>No BUs configured</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Modules</div>
+        <div id="modulesBreadcrumb" class="breadcrumb" style="display:none"></div>
+        <div id="moduleList"><div class="empty"><div class="icon">📦</div>Select a Business Unit first</div></div>
+        <button class="btn-add" id="addModuleBtn" onclick="showModuleForm()" style="display:none">+ Add Module</button>
+        <!-- inline form -->
+        <div id="moduleFormCard" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+          <div class="card-title" id="moduleFormTitle">Add Module</div>
+          <div class="form-row"><label>Name (e.g. CSC)</label><input id="modName" placeholder="CSC"/></div>
+          <div class="form-row"><label>Description</label><input id="modDesc" placeholder="Customer Service Center"/></div>
+          <div class="form-actions">
+            <button class="btn-save" onclick="saveModule()">Save</button>
+            <button class="btn-cancel" onclick="closeModuleForm()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Functionalities ── -->
+  <div class="tab-panel" id="tab-funcs">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Navigate</div>
+        <div style="margin-bottom:12px">
+          <label style="font-size:11px;color:var(--subtext);display:block;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Business Unit</label>
+          <select id="funcBUPicker" onchange="onFuncBUChange()" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;appearance:none">
+            <option value="">— Select BU —</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--subtext);display:block;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Module</label>
+          <select id="funcModPicker" onchange="onFuncModChange()" disabled style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;appearance:none;opacity:.5">
+            <option value="">— Select Module —</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Functionalities / Spec Files</div>
+        <div id="funcBreadcrumb" class="breadcrumb" style="display:none"></div>
+        <div id="funcList"><div class="empty"><div class="icon">🔧</div>Select BU and Module to manage functionalities</div></div>
+        <button class="btn-add" id="addFuncBtn" onclick="showFuncForm()" style="display:none">+ Add Functionality</button>
+        <!-- inline form -->
+        <div id="funcFormCard" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+          <div class="card-title" id="funcFormTitle">Add Functionality</div>
+          <div class="form-row"><label>Name</label><input id="funcName" placeholder="Complaint Registration (V1)"/></div>
+          <div class="form-row"><label>Description</label><textarea id="funcDesc" rows="2" placeholder="Short description of what this tests"></textarea></div>
+          <div class="form-row">
+            <label>Spec File (.spec.ts)</label>
+            <!-- hidden real file input -->
+            <input type="file" id="funcSpecFile" accept=".spec.ts,.ts" style="display:none" onchange="onSpecFileChosen(this)"/>
+            <!-- upload button + status row -->
+            <div id="specUploadArea" onclick="document.getElementById('funcSpecFile').click()" style="
+              width:100%;padding:22px 14px;border-radius:8px;border:2px dashed var(--border);
+              background:var(--surface2);color:var(--subtext);font-size:13px;
+              display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+              cursor:pointer;transition:border-color .2s;text-align:center;
+            " onmouseenter="this.style.borderColor='var(--blue)'" onmouseleave="this.style.borderColor='var(--border)'">
+              <span style="font-size:22px">📂</span>
+              <span id="specUploadLabel">Click to browse .spec.ts file</span>
+              <span style="font-size:11px;color:var(--subtext)" id="specUploadHint">Test count will be detected automatically</span>
+            </div>
+            <!-- selected file pill (hidden until file chosen) -->
+            <div id="specFilePill" style="display:none;margin-top:8px;padding:8px 12px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);border-radius:8px;display:none;align-items:center;justify-content:space-between">
+              <span style="font-size:12px;color:#60a5fa;font-family:monospace" id="specFilePillName"></span>
+              <button onclick="clearSpecFile(event)" style="background:transparent;border:none;color:var(--subtext);cursor:pointer;font-size:14px;padding:0 4px">✕</button>
+            </div>
+            <!-- hidden value store -->
+            <input type="hidden" id="funcSpec"/>
+          </div>
+          <div class="form-row">
+            <label>Test Count <span id="testCountAutoLabel" style="color:#4ade80;font-size:10px;font-weight:700;display:none">✓ AUTO-DETECTED</span></label>
+            <input id="funcTests" type="number" placeholder="Detected automatically from spec file" min="0"/></div>
+          <div class="form-actions">
+            <button class="btn-save" onclick="saveFunc()">Save</button>
+            <button class="btn-cancel" onclick="closeFuncForm()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Users ── -->
+  <div class="tab-panel" id="tab-users">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Users</div>
+        <div id="userList"><div class="empty"><div class="icon">👤</div>Loading…</div></div>
+        <button class="btn-add" onclick="showUserForm()">+ Add User</button>
+      </div>
+      <div class="card" id="userFormCard" style="display:none">
+        <div class="card-title" id="userFormTitle">Add User</div>
+        <div class="form-row"><label>Username</label><input id="uUsername" placeholder="john.doe"/></div>
+        <div class="form-row"><label>Full Name</label><input id="uName" placeholder="John Doe"/></div>
+        <div class="form-row"><label>Email</label><input id="uEmail" type="email" placeholder="john@example.com"/></div>
+        <div class="form-row"><label>Password</label><input id="uPassword" type="password" placeholder="Min 6 characters"/></div>
+        <div class="form-row">
+          <label>Role</label>
+          <select id="uRole" onchange="onUserRoleChange()" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none">
+            <option value="user">User — can run tests</option>
+            <option value="admin">Admin — full access</option>
+          </select>
+        </div>
+
+        <!-- Access Level (hidden for admin role) -->
+        <div class="form-row" id="accessSection">
+          <label>Module Access</label>
+          <div class="access-radio-row">
+            <label><input type="radio" name="uAccessType" value="full" onchange="onAccessTypeChange()" checked> Full Access (all BUs &amp; modules)</label>
+            <label><input type="radio" name="uAccessType" value="restricted" onchange="onAccessTypeChange()"> Restricted</label>
+          </div>
+          <!-- Permission tree — shown when Restricted -->
+          <div id="permTree" class="perm-tree" style="display:none">
+            <div style="color:var(--subtext);font-size:12px">Loading…</div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-save" onclick="saveUser()">Save</button>
+          <button class="btn-cancel" onclick="closeUserForm()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Settings ── -->
+  <div class="tab-panel" id="tab-settings">
+    <div style="max-width:480px">
+      <div class="card">
+        <div class="card-title">Change Admin Password</div>
+        <div class="form-row"><label>New Password</label><input id="newPwd" type="password" placeholder="Min 6 characters"/></div>
+        <div class="form-row"><label>Confirm Password</label><input id="newPwd2" type="password" placeholder="Repeat password"/></div>
+        <button class="btn-save" onclick="changePassword()">Update Password</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h3>⚠ Confirm Delete</h3>
+    <p id="confirmMsg">Are you sure?</p>
+    <div class="confirm-btns">
+      <button class="btn-confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-confirm-del" onclick="confirmDeleteFn()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// Auth
+// ─────────────────────────────────────────────────────────────────────────────
+let token = '';
+
+async function doLogin() {
+  const pwd = document.getElementById('loginPwd').value;
+  document.getElementById('loginErr').textContent = '';
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pwd }),
+    });
+    if (!res.ok) {
+      document.getElementById('loginErr').textContent = 'Incorrect password.';
+      return;
+    }
+    const data = await res.json();
+    token = data.token;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'block';
+    loadAll();
+  } catch {
+    document.getElementById('loginErr').textContent = 'Cannot reach server.';
+  }
+}
+
+async function logout() {
+  await fetch('/api/admin/logout', { method: 'POST', headers: { 'X-Admin-Token': token } }).catch(() => {});
+  token = '';
+  document.getElementById('adminApp').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPwd').value = '';
+}
+
+function api(method, path, body) {
+  return fetch('/api/admin' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  }).then(async r => {
+    const text = await r.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch { data = { error: text || `HTTP ${r.status}` }; }
+    if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+    return data;
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tabs
+// ─────────────────────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'users') loadUsers();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────────────────────────────────────
+let allBUs    = [];
+let editingBU   = null;  // {id} when editing
+let selBUForMod = null;  // selected BU in modules tab
+let editingMod  = null;  // {buId, modId} when editing
+let selBUForFunc = null;
+let selModForFunc = null;
+let editingFunc = null;  // {buId, modId, funcId}
+let editingUser = null;  // userId
+
+let confirmDeleteFn = () => {};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Load All
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadAll() {
+  try {
+    allBUs = await api('GET', '/business-units');
+    renderBUList();
+    renderBUPicker();
+    renderFuncBUPicker();
+    loadUsers();
+  } catch (e) { toast('Error loading config: ' + e.message, 'err'); }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Toast & Confirm
+// ─────────────────────────────────────────────────────────────────────────────
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  setTimeout(() => el.className = 'toast', 3000);
+}
+
+function confirmDelete(msg, fn) {
+  document.getElementById('confirmMsg').textContent = msg;
+  confirmDeleteFn = fn;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('open'); }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Business Units
+// ─────────────────────────────────────────────────────────────────────────────
+function renderBUList() {
+  const el = document.getElementById('buList');
+  if (!allBUs.length) {
+    el.innerHTML = '<div class="empty"><div class="icon">🏢</div>No business units yet</div>';
+    return;
+  }
+  el.innerHTML = allBUs.map(bu => `
+    <div class="list-item">
+      <div>
+        <div class="item-name">${bu.name}</div>
+        <div class="item-sub">${bu.description || '—'} &nbsp;·&nbsp; ${bu.modules.length} module(s)</div>
+      </div>
+      <div class="item-actions">
+        <button class="btn-icon edit" onclick="editBU('${bu.id}')" title="Edit">✏</button>
+        <button class="btn-icon del"  onclick="deleteBU('${bu.id}','${bu.name}')" title="Delete">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function showBUForm(bu) {
+  editingBU = bu || null;
+  document.getElementById('buFormTitle').textContent = bu ? 'Edit Business Unit' : 'Add Business Unit';
+  document.getElementById('buName').value = bu?.name || '';
+  document.getElementById('buDesc').value = bu?.description || '';
+  document.getElementById('buFormCard').style.display = 'block';
+}
+
+function closeBUForm() {
+  document.getElementById('buFormCard').style.display = 'none';
+  editingBU = null;
+}
+
+function editBU(id) {
+  const bu = allBUs.find(b => b.id === id);
+  if (bu) showBUForm(bu);
+}
+
+async function saveBU() {
+  const name = document.getElementById('buName').value.trim();
+  const desc = document.getElementById('buDesc').value.trim();
+  if (!name) { toast('Name is required', 'err'); return; }
+  try {
+    if (editingBU) {
+      await api('PUT', `/business-units/${editingBU.id}`, { name, description: desc });
+      toast(`Updated "${name}"`);
+    } else {
+      await api('POST', '/business-units', { name, description: desc });
+      toast(`Added "${name}"`);
+    }
+    closeBUForm();
+    allBUs = await api('GET', '/business-units');
+    renderBUList(); renderBUPicker(); renderFuncBUPicker();
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function deleteBU(id, name) {
+  confirmDelete(`Delete Business Unit "${name}" and all its modules and functionalities?`, async () => {
+    closeConfirm();
+    try {
+      await api('DELETE', `/business-units/${id}`);
+      toast(`Deleted "${name}"`);
+      allBUs = await api('GET', '/business-units');
+      renderBUList(); renderBUPicker(); renderFuncBUPicker();
+    } catch (e) { toast(e.message, 'err'); }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Modules
+// ─────────────────────────────────────────────────────────────────────────────
+function renderBUPicker() {
+  const el = document.getElementById('buPickerList');
+  if (!allBUs.length) {
+    el.innerHTML = '<div class="empty"><div class="icon">🏢</div>No BUs configured</div>';
+    return;
+  }
+  el.innerHTML = allBUs.map(bu => `
+    <div class="list-item${selBUForMod?.id === bu.id ? ' selected' : ''}" onclick="selectBUForMod('${bu.id}')">
+      <div>
+        <div class="item-name">${bu.name}</div>
+        <div class="item-sub">${bu.description || '—'}</div>
+      </div>
+    </div>`).join('');
+}
+
+function selectBUForMod(id) {
+  selBUForMod = allBUs.find(b => b.id === id) || null;
+  editingMod  = null;
+  renderBUPicker();
+  renderModuleList();
+}
+
+function renderModuleList() {
+  const list = document.getElementById('moduleList');
+  const btn  = document.getElementById('addModuleBtn');
+  const bc   = document.getElementById('modulesBreadcrumb');
+  const form = document.getElementById('moduleFormCard');
+  form.style.display = 'none';
+  if (!selBUForMod) {
+    list.innerHTML = '<div class="empty"><div class="icon">📦</div>Select a Business Unit first</div>';
+    btn.style.display = 'none'; bc.style.display = 'none';
+    return;
+  }
+  bc.style.display = 'flex';
+  bc.innerHTML = `<span>BU:</span><span class="crumb">${selBUForMod.name}</span>`;
+  btn.style.display = 'block';
+  const mods = selBUForMod.modules;
+  if (!mods.length) {
+    list.innerHTML = '<div class="empty"><div class="icon">📦</div>No modules yet. Add one below.</div>';
+    return;
+  }
+  list.innerHTML = mods.map(m => `
+    <div class="list-item">
+      <div>
+        <div class="item-name">${m.name}</div>
+        <div class="item-sub">${m.description || '—'} &nbsp;·&nbsp; ${m.functionalities.length} functionality(s)</div>
+      </div>
+      <div class="item-actions">
+        <button class="btn-icon edit" onclick="editModule('${m.id}')" title="Edit">✏</button>
+        <button class="btn-icon del"  onclick="deleteModule('${m.id}','${m.name}')" title="Delete">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function showModuleForm(mod) {
+  editingMod = mod ? { buId: selBUForMod.id, modId: mod.id } : null;
+  document.getElementById('moduleFormTitle').textContent = mod ? 'Edit Module' : 'Add Module';
+  document.getElementById('modName').value = mod?.name || '';
+  document.getElementById('modDesc').value = mod?.description || '';
+  document.getElementById('moduleFormCard').style.display = 'block';
+}
+function closeModuleForm() {
+  document.getElementById('moduleFormCard').style.display = 'none';
+  editingMod = null;
+}
+function editModule(id) {
+  const m = selBUForMod?.modules.find(x => x.id === id);
+  if (m) showModuleForm(m);
+}
+async function saveModule() {
+  const name = document.getElementById('modName').value.trim();
+  const desc = document.getElementById('modDesc').value.trim();
+  if (!name) { toast('Name is required', 'err'); return; }
+  try {
+    if (editingMod) {
+      await api('PUT', `/business-units/${selBUForMod.id}/modules/${editingMod.modId}`, { name, description: desc });
+      toast(`Updated module "${name}"`);
+    } else {
+      await api('POST', `/business-units/${selBUForMod.id}/modules`, { name, description: desc });
+      toast(`Added module "${name}"`);
+    }
+    closeModuleForm();
+    allBUs = await api('GET', '/business-units');
+    selBUForMod = allBUs.find(b => b.id === selBUForMod.id);
+    renderBUPicker(); renderModuleList(); renderFuncBUPicker();
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function deleteModule(id, name) {
+  confirmDelete(`Delete Module "${name}" and all its functionalities?`, async () => {
+    closeConfirm();
+    try {
+      await api('DELETE', `/business-units/${selBUForMod.id}/modules/${id}`);
+      toast(`Deleted "${name}"`);
+      allBUs = await api('GET', '/business-units');
+      selBUForMod = allBUs.find(b => b.id === selBUForMod.id);
+      renderBUPicker(); renderModuleList(); renderFuncBUPicker();
+    } catch (e) { toast(e.message, 'err'); }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Functionalities
+// ─────────────────────────────────────────────────────────────────────────────
+function renderFuncBUPicker() {
+  const sel = document.getElementById('funcBUPicker');
+  sel.innerHTML = '<option value="">— Select BU —</option>' +
+    allBUs.map(b => `<option value="${b.id}"${selBUForFunc?.id === b.id ? ' selected' : ''}>${b.name}</option>`).join('');
+  if (selBUForFunc) onFuncBUChange(true);
+}
+function onFuncBUChange(preserveMod) {
+  const id = document.getElementById('funcBUPicker').value;
+  selBUForFunc  = allBUs.find(b => b.id === id) || null;
+  if (!preserveMod) selModForFunc = null;
+  const modSel = document.getElementById('funcModPicker');
+  modSel.disabled = !selBUForFunc;
+  modSel.style.opacity = selBUForFunc ? '1' : '.5';
+  modSel.innerHTML = '<option value="">— Select Module —</option>' +
+    (selBUForFunc?.modules || []).map(m =>
+      `<option value="${m.id}"${selModForFunc?.id === m.id ? ' selected' : ''}>${m.name}</option>`).join('');
+  if (!preserveMod) renderFuncList();
+  else if (selModForFunc) onFuncModChange(true);
+}
+function onFuncModChange(preserve) {
+  const id = document.getElementById('funcModPicker').value;
+  selModForFunc = selBUForFunc?.modules.find(m => m.id === id) || null;
+  if (!preserve) editingFunc = null;
+  renderFuncList();
+}
+function renderFuncList() {
+  const list = document.getElementById('funcList');
+  const btn  = document.getElementById('addFuncBtn');
+  const bc   = document.getElementById('funcBreadcrumb');
+  document.getElementById('funcFormCard').style.display = 'none';
+  if (!selBUForFunc || !selModForFunc) {
+    list.innerHTML = '<div class="empty"><div class="icon">🔧</div>Select BU and Module above</div>';
+    btn.style.display = 'none'; bc.style.display = 'none';
+    return;
+  }
+  bc.style.display = 'flex';
+  bc.innerHTML = `<span class="crumb">${selBUForFunc.name}</span><span class="sep">›</span><span class="crumb">${selModForFunc.name}</span>`;
+  btn.style.display = 'block';
+  const funcs = selModForFunc.functionalities;
+  if (!funcs.length) {
+    list.innerHTML = '<div class="empty"><div class="icon">🔧</div>No functionalities yet. Add one below.</div>';
+    return;
+  }
+  list.innerHTML = funcs.map(f => `
+    <div class="list-item">
+      <div style="flex:1;min-width:0">
+        <div class="item-name">${f.name}</div>
+        <div class="item-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+          ${f.description || '—'}
+        </div>
+        <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">
+          <span style="font-size:10px;color:#c4b5fd;font-family:monospace">${f.specFile}</span>
+          <span style="font-size:10px;color:#60a5fa">${f.tests} tests</span>
+        </div>
+      </div>
+      <div class="item-actions" style="flex-shrink:0;margin-left:8px">
+        <button class="btn-icon edit" onclick="editFunc('${f.id}')" title="Edit">✏</button>
+        <button class="btn-icon del"  onclick="deleteFunc('${f.id}','${f.name}')" title="Delete">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── Spec file upload helpers ──────────────────────────────────────────────────
+let specFileContent = null;  // raw text of chosen file
+let specFileNew     = false; // true if user picked a new file this session
+
+function onSpecFileChosen(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    specFileContent = e.target.result;
+    specFileNew     = true;
+
+    // Store filename
+    document.getElementById('funcSpec').value = file.name;
+
+    // Auto-count tests
+    const count = countSpecTests(specFileContent);
+    document.getElementById('funcTests').value = count;
+    document.getElementById('testCountAutoLabel').style.display = 'inline';
+
+    // Update UI
+    document.getElementById('specUploadLabel').textContent = '✅ File selected — click to replace';
+    document.getElementById('specUploadHint').textContent  = file.name;
+    showSpecPill(file.name);
+  };
+  reader.readAsText(file);
+}
+
+function countSpecTests(content) {
+  // Count test( and it( declarations (word-boundary safe)
+  const t = (content.match(/\btest\s*\(/g) || []).length;
+  const i = (content.match(/\bit\s*\(/g)   || []).length;
+  return t + i;
+}
+
+function showSpecPill(name) {
+  const pill = document.getElementById('specFilePill');
+  pill.style.display = 'flex';
+  document.getElementById('specFilePillName').textContent = name;
+}
+
+function clearSpecFile(event) {
+  event.stopPropagation();
+  specFileContent = null;
+  specFileNew     = false;
+  document.getElementById('funcSpec').value      = '';
+  document.getElementById('funcTests').value     = '';
+  document.getElementById('funcSpecFile').value  = '';
+  document.getElementById('testCountAutoLabel').style.display = 'none';
+  document.getElementById('specUploadLabel').textContent = 'Click to browse .spec.ts file';
+  document.getElementById('specUploadHint').textContent  = 'Test count will be detected automatically';
+  document.getElementById('specFilePill').style.display  = 'none';
+}
+
+function resetSpecUploadUI() {
+  specFileContent = null;
+  specFileNew     = false;
+  document.getElementById('funcSpecFile').value  = '';
+  document.getElementById('funcSpec').value      = '';
+  document.getElementById('funcTests').value     = '';
+  document.getElementById('testCountAutoLabel').style.display = 'none';
+  document.getElementById('specUploadLabel').textContent = 'Click to browse .spec.ts file';
+  document.getElementById('specUploadHint').textContent  = 'Test count will be detected automatically';
+  document.getElementById('specFilePill').style.display  = 'none';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+function showFuncForm(func) {
+  editingFunc = func ? { funcId: func.id } : null;
+  document.getElementById('funcFormTitle').textContent = func ? 'Edit Functionality' : 'Add Functionality';
+  document.getElementById('funcName').value  = func?.name || '';
+  document.getElementById('funcDesc').value  = func?.description || '';
+
+  // Restore existing spec file info when editing (no re-upload required)
+  resetSpecUploadUI();
+  if (func?.specFile) {
+    document.getElementById('funcSpec').value = func.specFile;
+    document.getElementById('funcTests').value = func.tests || '';
+    document.getElementById('specUploadLabel').textContent = '✅ File already set — upload to replace';
+    document.getElementById('specUploadHint').textContent  = func.specFile;
+    showSpecPill(func.specFile);
+  }
+
+  document.getElementById('funcFormCard').style.display = 'block';
+}
+function closeFuncForm() {
+  document.getElementById('funcFormCard').style.display = 'none';
+  resetSpecUploadUI();
+  editingFunc = null;
+}
+function editFunc(id) {
+  const f = selModForFunc?.functionalities.find(x => x.id === id);
+  if (f) showFuncForm(f);
+}
+async function saveFunc() {
+  const name  = document.getElementById('funcName').value.trim();
+  const desc  = document.getElementById('funcDesc').value.trim();
+  const spec  = document.getElementById('funcSpec').value.trim();
+  const tests = document.getElementById('funcTests').value;
+  if (!name)  { toast('Name is required', 'err'); return; }
+  if (!spec)  { toast('Please upload a .spec.ts file', 'err'); return; }
+
+  const saveBtn = document.querySelector('#funcFormCard .btn-save');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving…';
+
+  try {
+    // 1 — Upload the file to server if a new one was chosen
+    if (specFileNew && specFileContent) {
+      await api('POST', '/upload-spec', { filename: spec, content: specFileContent });
+    }
+
+    // 2 — Save config entry
+    const body = { name, description: desc, specFile: spec, tests };
+    const base = `/business-units/${selBUForFunc.id}/modules/${selModForFunc.id}/functionalities`;
+    if (editingFunc) {
+      await api('PUT', `${base}/${editingFunc.funcId}`, body);
+      toast(`Updated "${name}"`);
+    } else {
+      await api('POST', base, body);
+      toast(`Added "${name}"`);
+    }
+
+    closeFuncForm();
+    allBUs = await api('GET', '/business-units');
+    selBUForFunc  = allBUs.find(b => b.id === selBUForFunc.id);
+    selModForFunc = selBUForFunc?.modules.find(m => m.id === selModForFunc.id);
+    renderFuncList();
+  } catch (e) {
+    toast(e.message, 'err');
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save';
+  }
+}
+async function deleteFunc(id, name) {
+  confirmDelete(`Delete functionality "${name}"?`, async () => {
+    closeConfirm();
+    const base = `/business-units/${selBUForFunc.id}/modules/${selModForFunc.id}/functionalities`;
+    try {
+      await api('DELETE', `${base}/${id}`);
+      toast(`Deleted "${name}"`);
+      allBUs = await api('GET', '/business-units');
+      selBUForFunc  = allBUs.find(b => b.id === selBUForFunc.id);
+      selModForFunc = selBUForFunc?.modules.find(m => m.id === selModForFunc.id);
+      renderFuncList();
+    } catch (e) { toast(e.message, 'err'); }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Users
+// ─────────────────────────────────────────────────────────────────────────────
+let users = [];
+
+async function loadUsers() {
+  try {
+    users = await api('GET', '/users');
+    renderUserList();
+  } catch (e) { document.getElementById('userList').innerHTML = `<div class="empty">Error: ${e.message}</div>`; }
+}
+
+function renderUserList() {
+  const el = document.getElementById('userList');
+  if (!users.length) {
+    el.innerHTML = '<div class="empty"><div class="icon">👤</div>No users yet</div>';
+    return;
+  }
+  el.innerHTML = users.map(u => {
+    // Build access summary pills
+    let accessHtml = '';
+    if (u.role === 'admin' || u.access === 'full' || !u.allowedModules?.length) {
+      accessHtml = '<span class="perm-pill">Full Access</span>';
+    } else {
+      accessHtml = u.allowedModules.slice(0,5).map(m => {
+        const parts = m.split('/');
+        return `<span class="perm-pill">${parts[0]}${parts[1] === '*' ? '' : ' › ' + parts[1]}</span>`;
+      }).join('') + (u.allowedModules.length > 5 ? `<span class="perm-pill">+${u.allowedModules.length-5} more</span>` : '');
+    }
+    return `
+    <div class="list-item" style="align-items:flex-start">
+      <div style="flex:1;min-width:0">
+        <div class="item-name">${u.name || u.username} &nbsp;<span class="tag ${u.role === 'admin' ? 'tag-admin' : 'tag-user'}">${u.role}</span></div>
+        <div class="item-sub">@${u.username}${u.email ? ' &nbsp;·&nbsp; ' + u.email : ''}</div>
+        <div class="perm-summary" style="margin-top:5px">${accessHtml}</div>
+      </div>
+      <div class="item-actions" style="flex-shrink:0">
+        <button class="btn-icon edit" onclick="editUser('${u.id}')" title="Edit">✏</button>
+        <button class="btn-icon del"  onclick="deleteUser('${u.id}','${u.username}')" title="Delete">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Permission tree helpers ───────────────────────────────────────────────────
+function buildPermTree(selected) {
+  // selected = array of "BU/MOD" or "BU/*" strings
+  const sel = new Set(selected || []);
+  const tree = document.getElementById('permTree');
+  if (!allBUs.length) { tree.innerHTML = '<div style="color:var(--subtext);font-size:12px">No BUs configured</div>'; return; }
+
+  tree.innerHTML = allBUs.map(bu => {
+    const allMods     = bu.modules.map(m => `${bu.id}/${m.id}`);
+    const buChecked   = allMods.length && allMods.every(k => sel.has(k) || sel.has(`${bu.id}/*`));
+    const buIndeterminate = !buChecked && allMods.some(k => sel.has(k));
+
+    const modsHtml = bu.modules.map(m => {
+      const key     = `${bu.id}/${m.id}`;
+      const checked = sel.has(key) || sel.has(`${bu.id}/*`) ? 'checked' : '';
+      return `<label class="perm-mod">
+        <input type="checkbox" data-key="${key}" ${checked} onchange="onModCheck(this)">
+        <span>${m.name} <span style="color:var(--subtext);font-size:10px">${m.description || ''}</span></span>
+      </label>`;
+    }).join('') || '<div style="font-size:11px;color:var(--subtext);padding:4px 0">No modules</div>';
+
+    return `<div class="perm-bu" data-bu="${bu.id}">
+      <label class="perm-bu-header">
+        <input type="checkbox" data-bu="${bu.id}" ${buChecked ? 'checked' : ''} onchange="onBUCheck(this)">
+        <span>${bu.name}</span>
+        <span style="font-size:10px;font-weight:400;color:var(--subtext);margin-left:4px">${bu.description || ''}</span>
+      </label>
+      <div class="perm-modules">${modsHtml}</div>
+    </div>`;
+  }).join('');
+
+  // Apply indeterminate state
+  tree.querySelectorAll('input[data-bu]').forEach(cb => {
+    const buId   = cb.dataset.bu;
+    const bu     = allBUs.find(b => b.id === buId);
+    const allM   = (bu?.modules || []).map(m => `${buId}/${m.id}`);
+    const checkedCount = allM.filter(k => sel.has(k)).length;
+    cb.indeterminate = checkedCount > 0 && checkedCount < allM.length && !sel.has(`${buId}/*`);
+  });
+}
+
+function onBUCheck(cb) {
+  const buId = cb.dataset.bu;
+  const tree = document.getElementById('permTree');
+  // Toggle all modules in this BU
+  tree.querySelectorAll(`input[data-key^="${buId}/"]`).forEach(mc => {
+    mc.checked = cb.checked;
+    mc.indeterminate = false;
+  });
+  cb.indeterminate = false;
+}
+
+function onModCheck(cb) {
+  const buId  = cb.dataset.key.split('/')[0];
+  const tree  = document.getElementById('permTree');
+  const buCb  = tree.querySelector(`input[data-bu="${buId}"]`);
+  const mods  = [...tree.querySelectorAll(`input[data-key^="${buId}/"]`)];
+  const count = mods.filter(m => m.checked).length;
+  if (buCb) {
+    buCb.checked       = count === mods.length;
+    buCb.indeterminate = count > 0 && count < mods.length;
+  }
+}
+
+function getSelectedModules() {
+  const tree = document.getElementById('permTree');
+  const keys = [];
+  tree.querySelectorAll('input[data-key]').forEach(cb => {
+    if (cb.checked) keys.push(cb.dataset.key);
+  });
+  return keys;
+}
+
+function onAccessTypeChange() {
+  const restricted = document.querySelector('input[name="uAccessType"]:checked')?.value === 'restricted';
+  const permTree   = document.getElementById('permTree');
+  permTree.style.display = restricted ? 'block' : 'none';
+  if (restricted) buildPermTree([]);
+}
+
+function onUserRoleChange() {
+  const role = document.getElementById('uRole').value;
+  document.getElementById('accessSection').style.display = role === 'admin' ? 'none' : 'block';
+  if (role === 'admin') {
+    document.querySelector('input[name="uAccessType"][value="full"]').checked = true;
+    document.getElementById('permTree').style.display = 'none';
+  }
+}
+
+// ── CRUD ─────────────────────────────────────────────────────────────────────
+function showUserForm(user) {
+  editingUser = user?.id || null;
+  document.getElementById('userFormTitle').textContent = user ? 'Edit User' : 'Add User';
+  document.getElementById('uUsername').value     = user?.username || '';
+  document.getElementById('uUsername').disabled  = !!user;
+  document.getElementById('uName').value         = user?.name || '';
+  document.getElementById('uEmail').value        = user?.email || '';
+  document.getElementById('uPassword').value     = '';
+  document.getElementById('uPassword').placeholder = user ? 'Leave blank to keep current' : 'Min 6 characters';
+  document.getElementById('uRole').value         = user?.role || 'user';
+
+  // Access level
+  const isAdmin = user?.role === 'admin';
+  document.getElementById('accessSection').style.display = isAdmin ? 'none' : 'block';
+
+  const accessType = (user?.access === 'restricted' && user?.allowedModules?.length) ? 'restricted' : 'full';
+  document.querySelector(`input[name="uAccessType"][value="${accessType}"]`).checked = true;
+  const permTree = document.getElementById('permTree');
+  permTree.style.display = accessType === 'restricted' ? 'block' : 'none';
+  if (accessType === 'restricted') buildPermTree(user.allowedModules || []);
+
+  document.getElementById('userFormCard').style.display = 'block';
+}
+
+function closeUserForm() {
+  document.getElementById('userFormCard').style.display = 'none';
+  editingUser = null;
+}
+
+function editUser(id) {
+  const u = users.find(x => x.id === id);
+  if (u) showUserForm(u);
+}
+
+async function saveUser() {
+  const username = document.getElementById('uUsername').value.trim();
+  const name     = document.getElementById('uName').value.trim();
+  const email    = document.getElementById('uEmail').value.trim();
+  const password = document.getElementById('uPassword').value;
+  const role     = document.getElementById('uRole').value;
+
+  if (!editingUser && !username) { toast('Username is required', 'err'); return; }
+  if (!editingUser && !password) { toast('Password is required', 'err'); return; }
+
+  // Collect permissions
+  const accessType     = document.querySelector('input[name="uAccessType"]:checked')?.value || 'full';
+  const allowedModules = (accessType === 'restricted' && role !== 'admin') ? getSelectedModules() : [];
+  const access         = (role === 'admin' || accessType === 'full') ? 'full' : 'restricted';
+
+  try {
+    if (editingUser) {
+      await api('PUT', `/users/${editingUser}`, { name, email, role, access, allowedModules, ...(password ? { password } : {}) });
+      toast('User updated');
+    } else {
+      await api('POST', '/users', { username, password, name, email, role, access, allowedModules });
+      toast(`User "${username}" created`);
+    }
+    closeUserForm();
+    await loadUsers();
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function deleteUser(id, username) {
+  confirmDelete(`Delete user "@${username}"?`, async () => {
+    closeConfirm();
+    try {
+      await api('DELETE', `/users/${id}`);
+      toast(`Deleted "@${username}"`);
+      await loadUsers();
+    } catch (e) { toast(e.message, 'err'); }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Settings
+// ─────────────────────────────────────────────────────────────────────────────
+async function changePassword() {
+  const p1 = document.getElementById('newPwd').value;
+  const p2 = document.getElementById('newPwd2').value;
+  if (!p1 || p1.length < 6) { toast('Password must be at least 6 characters', 'err'); return; }
+  if (p1 !== p2) { toast('Passwords do not match', 'err'); return; }
+  try {
+    await api('PUT', '/password', { newPassword: p1 });
+    toast('Password updated successfully');
+    document.getElementById('newPwd').value  = '';
+    document.getElementById('newPwd2').value = '';
+  } catch (e) { toast(e.message, 'err'); }
+}
+</script>
+</body>
+</html>
